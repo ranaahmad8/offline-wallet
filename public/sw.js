@@ -1,4 +1,4 @@
-const CACHE = 'wallet-v1';
+const CACHE = 'wallet-v2';
 const ASSETS = [
   './', './index.html', './dev.html', './style.css', './app.js',
   './crypto.js', './sms.js', './vault.js', './manifest.json',
