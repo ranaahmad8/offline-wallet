@@ -433,7 +433,7 @@ Object.assign(actions, {
   'btn-sos': sosSend
 });
 // ---------- PHASE 7: SYNC ----------
-const API_URL = 'https://YOUR-TUNNEL.trycloudflare.com';
+const API_URL = 'https://255f335004f67a.app.lhr.life';
 let syncing = false;
 
 async function syncNow() {
