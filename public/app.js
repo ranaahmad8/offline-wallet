@@ -26,6 +26,7 @@ let walletUnlocked = false;
 function showScreen(id) {
   if (!walletUnlocked && id !== 'screen-lock') return;
   stopScan();
+  onScreenChange(id);
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id)?.classList.remove('hidden');
 }
@@ -302,7 +303,11 @@ async function onRequestScanned(text) {
     const amt = Number(req.a);
     if (!Number.isInteger(amt) || amt <= 0) throw new Error('Bad amount');
     if (id === await getMyId()) throw new Error('Cannot pay yourself');
-    if (amt > getBalance()) throw new Error('Insufficient balance');
+        if (payFromVault) {
+      if (!vaultUnlocked) throw new Error('Unlock the Vault first');
+      const chk = vaultCheck(amt);
+      if (!chk.ok) throw new Error(chk.reason);
+    } else if (amt > getBalance()) throw new Error('Insufficient balance');
     pendingPay = { to: id, amt };
     $('tx-summary').textContent = `Pay Rs. ${amt} to ${id}?`;
   } catch (e) {
@@ -315,12 +320,19 @@ async function confirmPayment() {
   if (!pendingPay) return;
   const { to, amt } = pendingPay;
   pendingPay = null;
-  if (amt > getBalance()) { $('tx-summary').textContent = 'Insufficient balance'; return; }
-  const tx = await signTx({ to, amt, src: 'M' });
+  const src = payFromVault ? 'V' : 'M';
+  if (src === 'V') {
+    const chk = vaultCheck(amt);
+    if (!chk.ok) { $('tx-summary').textContent = chk.reason; return; }
+  } else if (amt > getBalance()) {
+    $('tx-summary').textContent = 'Insufficient balance';
+    return;
+  }
+  const tx = await signTx({ to, amt, src });
   const packet = buildPacket(tx);
-  setBalance(getBalance() - amt);
+  if (src === 'V') vaultSpend(amt); else setBalance(getBalance() - amt);
   const rec = { id: `${tx.from}-${tx.nonce}`, dir: 'OUT', peer: to, amt,
-                src: 'M', ts: Date.now(), status: 'OFFLINE_VERIFIED', packet };
+                src, ts: Date.now(), status: 'OFFLINE_VERIFIED', packet };
   addTx(rec);
   const proof = packet + '#' + await getMyCard();
   drawQR('proof-qr-box', proof);
@@ -330,6 +342,7 @@ async function confirmPayment() {
   $('tx-summary').textContent = 'Signed. Show the QR below to the receiver.';
   showReceipt(rec);
 }
+
 
 // ----- Button wiring -----
 const actions = {
@@ -410,4 +423,11 @@ Object.assign(actions, {
   'btn-my-card': showMyCard,
   'btn-scan-contact': () => startScan('card-scanner-box', addContact),
   'btn-paste-contact': () => addContact($('paste-contact').value)
+});
+Object.assign(actions, {
+  'btn-vault-unlock': vaultUnlockClick,
+  'btn-vault-fund': vaultFund,
+  'btn-vault-pay': vaultPayStart,
+  'btn-sos-add': sosAddContact,
+  'btn-sos': sosSend
 });

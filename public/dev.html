@@ -79,11 +79,25 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px}border:1px dashed #
   </section>
 
   <section class="screen hidden" id="screen-vault">
-    <p id="vault-limit-tx"></p><p id="vault-limit-day"></p>
-    <button id="btn-vault-fund">Add funds</button>
-    <button id="btn-vault-pay">Pay from Vault</button>
-    <button id="btn-sos">SOS</button>
-  </section>
+  <input id="vault-pin" type="password" inputmode="numeric" maxlength="4" placeholder="Vault PIN">
+  <button id="btn-vault-unlock">Unlock Vault</button>
+  <p id="vault-msg"></p>
+  <p id="vault-limit-tx"></p><p id="vault-limit-day"></p>
+
+  <input id="vault-amount" type="number" placeholder="Amount to add">
+  <button id="btn-vault-fund">Add funds</button>
+  <button id="btn-vault-pay">Pay from Vault</button>
+
+  <h4>Emergency SOS</h4>
+  <input id="sos-name" placeholder="Contact name">
+  <input id="sos-phone" placeholder="+92300...">
+  <button id="btn-sos-add">Save contact</button>
+  <pre id="sos-list"></pre>
+  <input id="sos-amount" type="number" placeholder="Amount needed">
+  <input id="sos-msg" maxlength="40" placeholder="Short message">
+  <button id="btn-sos">SOS: Request Emergency Help</button>
+  <pre id="sos-packet"></pre>
+</section>
 
   <section class="screen hidden" id="screen-history"><div id="tx-list"></div></section>
 
