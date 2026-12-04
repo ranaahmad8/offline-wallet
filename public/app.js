@@ -326,7 +326,7 @@ async function confirmPayment() {
   drawQR('proof-qr-box', proof);
   $('proof-raw').textContent = proof;
   $('sms-packet').textContent = packet;
-  $('sms-bytes').textContent = `${packet.length} / 160 bytes`;
+  updateBytes(packet);
   $('tx-summary').textContent = 'Signed. Show the QR below to the receiver.';
   showReceipt(rec);
 }
@@ -346,4 +346,68 @@ const actions = {
 document.addEventListener('click', e => {
   const btn = e.target.closest('button');
   if (btn && actions[btn.id]) actions[btn.id]();
+});
+// ---------- PHASE 5: SMS + CONTACTS ----------
+function updateBytes(packet) {
+  const n = smsLength(packet);
+  const el = $('sms-bytes');
+  el.textContent = `${n} / 160 chars — ${n <= 160 ? '1 SMS frame' : 'TOO LONG'}`;
+  el.style.color = n <= 160 ? 'green' : 'red';
+}
+
+function sendViaSms() {
+  const packet = $('sms-packet').textContent;
+  const num = $('sms-number').value.trim();
+  if (!packet) { alert('Sign a payment first'); return; }
+  if (!num) { alert('Enter the receiver phone number'); return; }
+  location.href = smsLink(num, packet);
+}
+
+async function copyPacket() {
+  try { await navigator.clipboard.writeText($('sms-packet').textContent); }
+  catch (e) { alert('Copy failed'); }
+}
+
+let lastAck = '';
+async function parseIncomingSms() {
+  const r = await receivePacket($('sms-input').value.trim());
+  if (r.ok) {
+    lastAck = buildAck(`${r.tx.from}-${r.tx.nonce}`, getBalance());
+    $('sms-result').textContent = `Verified offline: Rs. ${r.tx.amt} from ${r.tx.from}`;
+    $('ack-box').textContent = lastAck;
+  } else {
+    $('sms-result').textContent = 'Rejected: ' + r.reason;
+    $('ack-box').textContent = '';
+  }
+}
+
+function sendAck() {
+  const num = $('ack-number').value.trim();
+  if (!lastAck || !num) { alert('Verify an SMS first and enter the sender number'); return; }
+  location.href = smsLink(num, lastAck);
+}
+
+async function showMyCard() {
+  const c = await getMyCard();
+  drawQR('card-qr-box', c);
+  $('card-raw').textContent = c;
+}
+
+async function addContact(text) {
+  try {
+    const id = await addContactFromCard(text.trim());
+    $('contact-result').textContent = 'Added contact ' + id;
+  } catch (e) {
+    $('contact-result').textContent = 'Error: ' + e.message;
+  }
+}
+
+Object.assign(actions, {
+  'btn-send-sms': sendViaSms,
+  'btn-copy-sms': copyPacket,
+  'btn-parse-sms': parseIncomingSms,
+  'btn-send-ack': sendAck,
+  'btn-my-card': showMyCard,
+  'btn-scan-contact': () => startScan('card-scanner-box', addContact),
+  'btn-paste-contact': () => addContact($('paste-contact').value)
 });

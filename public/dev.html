@@ -13,6 +13,8 @@
     button,input,textarea{font-size:16px;margin:4px 0;padding:8px}
     #qr-box,#scanner-box,#receive-scanner-box,#proof-qr-box{width:280px;min-height:100px;border:1px dashed #888}
 pre{white-space:pre-wrap;word-break:break-all;font-size:11px}border:1px dashed #888}
+#card-qr-box,#card-scanner-box{width:280px;min-height:100px;border:1px dashed #888}
+
   </style>
 </head>
 <body>
@@ -33,6 +35,14 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px}border:1px dashed #
     <button id="btn-send">Send</button>
     <p>Pending: <span id="pending-count">0</span></p>
     <button id="btn-sync">Sync Now</button>
+    <button id="btn-my-card">Show my card</button>
+<div id="card-qr-box"></div>
+<pre id="card-raw"></pre>
+<button id="btn-scan-contact">Scan contact card</button>
+<div id="card-scanner-box"></div>
+<input id="paste-contact" placeholder="Paste contact card (testing)">
+<button id="btn-paste-contact">Add</button>
+<p id="contact-result"></p>
   </section>
 
   <section class="screen hidden" id="screen-receive">
@@ -47,6 +57,9 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px}border:1px dashed #
     <textarea id="sms-input" placeholder="Paste incoming SMS"></textarea>
     <button id="btn-parse-sms">Verify SMS</button>
     <p id="sms-result"></p>
+    <pre id="ack-box"></pre>
+<input id="ack-number" placeholder="Sender phone e.g. +92300...">
+<button id="btn-send-ack">Send ACK via SMS</button>
   </section>
 
   <section class="screen hidden" id="screen-send">
@@ -56,6 +69,7 @@ pre{white-space:pre-wrap;word-break:break-all;font-size:11px}border:1px dashed #
     <button id="btn-confirm">Confirm & Sign</button>
     <pre id="sms-packet"></pre>
     <p id="sms-bytes"></p>
+    <input id="sms-number" placeholder="Receiver phone e.g. +92300...">
     <button id="btn-send-sms">Send via SMS</button>
     <button id="btn-copy-sms">Copy</button>
     <input id="paste-request" placeholder="Paste request text (testing)">

@@ -15,3 +15,19 @@ function parsePacket(str) {
   if (!Number.isInteger(amt) || amt <= 0 || !Number.isInteger(nonce)) return null;
   return { from: f.FROM, to: f.TO, amt, nonce, src: f.SRC, sig: f.SIG };
 }
+// '|' and a few symbols cost 2 characters in GSM-7 SMS encoding
+const GSM_EXT = '|^{}[]~\\€';
+function smsLength(s) {
+  let n = 0;
+  for (const ch of s) n += GSM_EXT.includes(ch) ? 2 : 1;
+  return n;
+}
+
+function smsLink(number, body) {
+  const sep = /iPhone|iPad|iPod/i.test(navigator.userAgent) ? '&' : '?';
+  return `sms:${number}${sep}body=${encodeURIComponent(body)}`;
+}
+
+function buildAck(txId, bal) {
+  return `ACK|TX:${txId}|BAL:${bal}|OK`;
+}
