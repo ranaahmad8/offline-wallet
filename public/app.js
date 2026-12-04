@@ -159,6 +159,7 @@ document.addEventListener('click', e => {
 
 document.addEventListener('DOMContentLoaded', () => {
   updatePill();
+  initKeys().catch(console.error);
   buildPad();
   startLockScreen();
 });
