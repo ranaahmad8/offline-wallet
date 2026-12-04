@@ -141,7 +141,8 @@ function unlockWallet() {
   walletUnlocked = true;
 renderBalances();
 renderHistory();
-  showScreen('screen-home');
+    showScreen('screen-home');
+  syncNow();;
 }
 
 function lockWallet() {
@@ -208,7 +209,7 @@ function renderHistory() {
       list.appendChild(row);
     });
   }
-  if ($('pending-count')) $('pending-count').textContent = txs.filter(t => t.status !== 'SYNCED').length;
+  if ($('pending-count')) $('pending-count').textContent = txs.filter(t => t.status === 'OFFLINE_VERIFIED').length;
 }
 
 function showReceipt(t) {
@@ -431,3 +432,44 @@ Object.assign(actions, {
   'btn-sos-add': sosAddContact,
   'btn-sos': sosSend
 });
+// ---------- PHASE 7: SYNC ----------
+const API_URL = 'http://localhost:3000';
+let syncing = false;
+
+async function syncNow() {
+  if (syncing || !walletUnlocked) return;
+  const msg = t => { if ($('sync-msg')) $('sync-msg').textContent = t; };
+  if (!navigator.onLine) { msg('Offline. Will sync later.'); return; }
+  syncing = true;
+  try {
+    await initKeys();
+    const txs = getTxs()
+      .filter(t => t.dir === 'OUT' && t.status === 'OFFLINE_VERIFIED')
+      .map(t => ({ packet: t.packet, ts: t.ts }));
+    const res = await fetch(API_URL + '/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ card: await getMyCard(), balance: getBalance(), txs })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error);
+    const all = getTxs();
+    let note = '';
+    all.forEach(t => {
+      if (t.dir === 'OUT') {
+        const r = data.results.find(x => x.id === t.id);
+        if (r && r.status !== 'RETRY') t.status = r.status;
+        if (r && r.reason) note = ' | ' + r.reason;
+      } else if (data.settled.includes(t.id)) t.status = 'SYNCED';
+    });
+    localStorage.setItem(TX_KEY, JSON.stringify(all));
+    renderHistory();
+    msg(`Synced. Server balance: Rs. ${data.balance}${note}`);
+  } catch (e) {
+    msg('Sync failed: ' + e.message);
+  } finally {
+    syncing = false;
+  }
+}
+actions['btn-sync'] = syncNow;
+window.addEventListener('online', () => setTimeout(syncNow, 1000));
