@@ -1,6 +1,6 @@
-const CACHE = 'wallet-v10';
+const CACHE = 'wallet-v20';
 const ASSETS = [
-  './', './index.html', './dev.html', './style.css', './app.js',
+  './', './index.html', './dev.html', './style.css', './ui.js', './icon.svg', './app.js',
   './crypto.js', './sms.js', './vault.js', './manifest.json',
   './lib/qrcode.min.js', './lib/html5-qrcode.min.js'
 ];
@@ -30,7 +30,7 @@ self.addEventListener('fetch', e => {
         const copy = res.clone();
         caches.open(CACHE).then(c => c.put(req, copy));
         return res;
-      }).catch(() => caches.match('./dev.html'))
+      }).catch(() => caches.match('./index.html'))
     )
   );
 });

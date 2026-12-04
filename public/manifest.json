@@ -1,8 +1,9 @@
 {
-  "name": "Offline Wallet",
-  "short_name": "OffWallet",
-  "start_url": "./dev.html",
+  "name": "Jugaad Pay",
+  "short_name": "Jugaad Pay",
+  "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0b1d3a",
-  "theme_color": "#0b1d3a"
+  "background_color": "#0B6B4F",
+  "theme_color": "#0B6B4F",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
 }
