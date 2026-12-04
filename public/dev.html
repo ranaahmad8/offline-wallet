@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="manifest" href="manifest.json">
+  <title>Wallet (dev)</title>
+  <style>
+    body{font-family:sans-serif;max-width:420px;margin:auto;padding:12px}
+    .hidden{display:none}
+    #status-pill{padding:6px 12px;border-radius:20px;color:#fff;display:inline-block}
+    .online{background:green}.offline{background:orange}.vault{background:purple}
+    button,input,textarea{font-size:16px;margin:4px 0;padding:8px}
+    #qr-box,#scanner-box{width:250px;min-height:250px;border:1px dashed #888}
+  </style>
+</head>
+<body>
+  <div id="status-pill"></div>
+  <p>Main: <b id="main-balance"></b> | Vault: <b id="vault-balance"></b></p>
+
+  <section class="screen" id="screen-lock">
+    <div id="pin-dots"></div>
+    <div id="pin-pad"></div>
+    <button id="pin-back">⌫</button>
+    <button id="btn-biometric">Fingerprint</button>
+    <p id="pin-error"></p>
+  </section>
+
+  <section class="screen hidden" id="screen-home">
+    <button id="btn-receive">Receive</button>
+    <button id="btn-send">Send</button>
+    <p>Pending: <span id="pending-count">0</span></p>
+    <button id="btn-sync">Sync Now</button>
+  </section>
+
+  <section class="screen hidden" id="screen-receive">
+    <input id="receive-amount" type="number" placeholder="Amount">
+    <button id="btn-gen-qr">Generate QR</button>
+    <div id="qr-box"></div>
+    <textarea id="sms-input" placeholder="Paste incoming SMS"></textarea>
+    <button id="btn-parse-sms">Verify SMS</button>
+    <p id="sms-result"></p>
+  </section>
+
+  <section class="screen hidden" id="screen-send">
+    <div id="scanner-box"></div>
+    <button id="btn-scan">Scan QR</button>
+    <div id="tx-summary"></div>
+    <button id="btn-confirm">Confirm & Sign</button>
+    <pre id="sms-packet"></pre>
+    <p id="sms-bytes"></p>
+    <button id="btn-send-sms">Send via SMS</button>
+    <button id="btn-copy-sms">Copy</button>
+  </section>
+
+  <section class="screen hidden" id="screen-vault">
+    <p id="vault-limit-tx"></p><p id="vault-limit-day"></p>
+    <button id="btn-vault-fund">Add funds</button>
+    <button id="btn-vault-pay">Pay from Vault</button>
+    <button id="btn-sos">SOS</button>
+  </section>
+
+  <section class="screen hidden" id="screen-history"><div id="tx-list"></div></section>
+
+  <div id="modal-receipt" class="hidden">
+    <p id="rc-amount"></p><p id="rc-parties"></p>
+    <p id="rc-txid"></p><p id="rc-status"></p>
+    <button id="rc-close">Close</button>
+  </div>
+
+  <nav>
+    <button onclick="showScreen('screen-home')">Home</button>
+    <button onclick="showScreen('screen-vault')">Vault</button>
+    <button onclick="showScreen('screen-history')">History</button>
+  </nav>
+
+  <script src="lib/qrcode.min.js"></script>
+  <script src="lib/html5-qrcode.min.js"></script>
+  <script src="crypto.js"></script>
+  <script src="sms.js"></script>
+  <script src="vault.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
