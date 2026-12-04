@@ -22,7 +22,10 @@ function updatePill() {
 window.addEventListener('online', updatePill);
 window.addEventListener('offline', updatePill);
 
+let walletUnlocked = false;
 function showScreen(id) {
+  if (!walletUnlocked && id !== 'screen-lock') return;
+  stopScan();
   document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
   document.getElementById(id)?.classList.remove('hidden');
 }
@@ -134,6 +137,9 @@ function unlockWallet() {
   pinEntered = '';
   renderDots();
   setPinMessage('', '');
+  walletUnlocked = true;
+renderBalances();
+renderHistory();
   showScreen('screen-home');
 }
 
@@ -162,4 +168,182 @@ document.addEventListener('DOMContentLoaded', () => {
   initKeys().catch(console.error);
   buildPad();
   startLockScreen();
+});
+
+// ---------- PHASE 4: PAYMENTS ----------
+const $ = id => document.getElementById(id);
+const BAL_KEY = 'wallet_balance';
+const TX_KEY = 'wallet_txs';
+
+function getBalance() {
+  const v = localStorage.getItem(BAL_KEY);
+  if (v === null) { localStorage.setItem(BAL_KEY, '5000'); return 5000; }
+  return Number(v);
+}
+function setBalance(n) { localStorage.setItem(BAL_KEY, String(n)); renderBalances(); }
+function getVault() { return Number(localStorage.getItem('wallet_vault_balance') || 0); }
+function getTxs() { return JSON.parse(localStorage.getItem(TX_KEY) || '[]'); }
+function addTx(t) {
+  const all = getTxs();
+  all.unshift(t);
+  localStorage.setItem(TX_KEY, JSON.stringify(all));
+  renderHistory();
+}
+
+function renderBalances() {
+  if ($('main-balance')) $('main-balance').textContent = 'Rs. ' + getBalance();
+  if ($('vault-balance')) $('vault-balance').textContent = 'Rs. ' + getVault();
+}
+
+function renderHistory() {
+  const list = $('tx-list');
+  const txs = getTxs();
+  if (list) {
+    list.innerHTML = '';
+    txs.forEach(t => {
+      const row = document.createElement('div');
+      row.className = 'tx-row';
+      row.textContent = `${t.dir === 'OUT' ? '-' : '+'}Rs. ${t.amt} | ${t.peer} | ${new Date(t.ts).toLocaleTimeString()} | ${t.status}`;
+      list.appendChild(row);
+    });
+  }
+  if ($('pending-count')) $('pending-count').textContent = txs.filter(t => t.status !== 'SYNCED').length;
+}
+
+function showReceipt(t) {
+  $('rc-amount').textContent = `${t.dir === 'OUT' ? '-' : '+'} Rs. ${t.amt}`;
+  $('rc-parties').textContent = t.dir === 'OUT' ? `To: ${t.peer}` : `From: ${t.peer}`;
+  $('rc-txid').textContent = `TX: ${t.id}`;
+  $('rc-status').textContent = t.status;
+  $('modal-receipt').classList.remove('hidden');
+}
+
+// ----- QR drawing and scanning -----
+function drawQR(elId, text) {
+  const el = $(elId);
+  el.innerHTML = '';
+  new QRCode(el, { text, width: 260, height: 260, correctLevel: QRCode.CorrectLevel.L });
+}
+
+let scanner = null;
+async function stopScan() {
+  const s = scanner;
+  scanner = null;
+  if (s) { try { await s.stop(); s.clear(); } catch (e) {} }
+}
+async function startScan(elId, onText) {
+  await stopScan();
+  scanner = new Html5Qrcode(elId);
+  try {
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, async text => {
+      if (!scanner) return;
+      await stopScan();
+      onText(text);
+    });
+  } catch (err) {
+    scanner = null;
+    alert('Camera error: ' + err);
+  }
+}
+
+// ----- RECEIVER -----
+async function generateRequestQR() {
+  const amt = Number($('receive-amount').value);
+  if (!Number.isInteger(amt) || amt <= 0) {
+    $('sms-result').textContent = 'Enter a whole amount above 0';
+    return;
+  }
+  const req = {
+    r: await getMyId(), a: amt,
+    t: Math.random().toString(16).slice(2, 8),
+    ts: Date.now(), c: await getMyCard()
+  };
+  const text = JSON.stringify(req);
+  drawQR('qr-box', text);
+  $('qr-raw').textContent = text;
+}
+
+// Shared by QR proof now, and by the SMS parser in Phase 5
+async function receivePacket(raw) {
+  try {
+    const [packet, card] = raw.trim().split('#');
+    if (card) { try { await addContactFromCard(card); } catch (e) {} }
+    const tx = parsePacket(packet);
+    if (!tx) return { ok: false, reason: 'Bad packet' };
+    if (tx.to !== await getMyId()) return { ok: false, reason: 'Not addressed to you' };
+    const v = await verifyTx(tx);
+    if (!v.ok) return v;
+    if (isReplay(tx.from, tx.nonce)) return { ok: false, reason: 'Replay: already processed' };
+    recordNonce(tx.from, tx.nonce);
+    setBalance(getBalance() + tx.amt);
+    const rec = { id: `${tx.from}-${tx.nonce}`, dir: 'IN', peer: tx.from, amt: tx.amt,
+                  src: tx.src, ts: Date.now(), status: 'OFFLINE_VERIFIED', packet };
+    addTx(rec);
+    showReceipt(rec);
+    return { ok: true, tx };
+  } catch (e) {
+    return { ok: false, reason: e.message };
+  }
+}
+
+async function handleProof(text) {
+  const r = await receivePacket(text);
+  $('sms-result').textContent = r.ok ? `Received Rs. ${r.tx.amt} from ${r.tx.from}` : 'Rejected: ' + r.reason;
+}
+
+// ----- SENDER -----
+let pendingPay = null;
+
+async function onRequestScanned(text) {
+  try {
+    const req = JSON.parse(text);
+    const id = await addContactFromCard(req.c);
+    if (id !== req.r) throw new Error('Card does not match receiver');
+    const amt = Number(req.a);
+    if (!Number.isInteger(amt) || amt <= 0) throw new Error('Bad amount');
+    if (id === await getMyId()) throw new Error('Cannot pay yourself');
+    if (amt > getBalance()) throw new Error('Insufficient balance');
+    pendingPay = { to: id, amt };
+    $('tx-summary').textContent = `Pay Rs. ${amt} to ${id}?`;
+  } catch (e) {
+    pendingPay = null;
+    $('tx-summary').textContent = 'Error: ' + e.message;
+  }
+}
+
+async function confirmPayment() {
+  if (!pendingPay) return;
+  const { to, amt } = pendingPay;
+  pendingPay = null;
+  if (amt > getBalance()) { $('tx-summary').textContent = 'Insufficient balance'; return; }
+  const tx = await signTx({ to, amt, src: 'M' });
+  const packet = buildPacket(tx);
+  setBalance(getBalance() - amt);
+  const rec = { id: `${tx.from}-${tx.nonce}`, dir: 'OUT', peer: to, amt,
+                src: 'M', ts: Date.now(), status: 'OFFLINE_VERIFIED', packet };
+  addTx(rec);
+  const proof = packet + '#' + await getMyCard();
+  drawQR('proof-qr-box', proof);
+  $('proof-raw').textContent = proof;
+  $('sms-packet').textContent = packet;
+  $('sms-bytes').textContent = `${packet.length} / 160 bytes`;
+  $('tx-summary').textContent = 'Signed. Show the QR below to the receiver.';
+  showReceipt(rec);
+}
+
+// ----- Button wiring -----
+const actions = {
+  'btn-receive': () => showScreen('screen-receive'),
+  'btn-send': () => showScreen('screen-send'),
+  'btn-gen-qr': generateRequestQR,
+  'btn-scan': () => startScan('scanner-box', onRequestScanned),
+  'btn-scan-proof': () => startScan('receive-scanner-box', handleProof),
+  'btn-confirm': confirmPayment,
+  'btn-paste-request': () => onRequestScanned($('paste-request').value.trim()),
+  'btn-paste-proof': () => handleProof($('paste-proof').value.trim()),
+  'rc-close': () => $('modal-receipt').classList.add('hidden')
+};
+document.addEventListener('click', e => {
+  const btn = e.target.closest('button');
+  if (btn && actions[btn.id]) actions[btn.id]();
 });

@@ -11,7 +11,8 @@
     #status-pill{padding:6px 12px;border-radius:20px;color:#fff;display:inline-block}
     .online{background:green}.offline{background:orange}.vault{background:purple}
     button,input,textarea{font-size:16px;margin:4px 0;padding:8px}
-    #qr-box,#scanner-box{width:250px;min-height:250px;border:1px dashed #888}
+    #qr-box,#scanner-box,#receive-scanner-box,#proof-qr-box{width:280px;min-height:100px;border:1px dashed #888}
+pre{white-space:pre-wrap;word-break:break-all;font-size:11px}border:1px dashed #888}
   </style>
 </head>
 <body>
@@ -38,6 +39,11 @@
     <input id="receive-amount" type="number" placeholder="Amount">
     <button id="btn-gen-qr">Generate QR</button>
     <div id="qr-box"></div>
+    <pre id="qr-raw"></pre>
+<button id="btn-scan-proof">Scan sender's payment QR</button>
+<div id="receive-scanner-box"></div>
+<input id="paste-proof" placeholder="Paste proof text (testing)">
+<button id="btn-paste-proof">Submit</button>
     <textarea id="sms-input" placeholder="Paste incoming SMS"></textarea>
     <button id="btn-parse-sms">Verify SMS</button>
     <p id="sms-result"></p>
@@ -52,6 +58,10 @@
     <p id="sms-bytes"></p>
     <button id="btn-send-sms">Send via SMS</button>
     <button id="btn-copy-sms">Copy</button>
+    <input id="paste-request" placeholder="Paste request text (testing)">
+<button id="btn-paste-request">Submit</button>
+<div id="proof-qr-box"></div>
+<pre id="proof-raw"></pre>
   </section>
 
   <section class="screen hidden" id="screen-vault">
