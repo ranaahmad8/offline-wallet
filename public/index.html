@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b120e">
+<meta name="theme-color" content="#0B6B4F">
 <title>Jugaad Pay</title>
 <link rel="manifest" href="manifest.json">
 <link rel="stylesheet" href="style.css">
@@ -14,52 +14,66 @@
 <!-- ===== GLOBAL: top bar + status pill + balance card ===== -->
 <header class="topbar">
   <div class="brand">
-    <svg width="32" height="32" viewBox="0 0 112 112" aria-hidden="true"><rect width="112" height="112" rx="30" fill="#c6f77f"/><path d="M38 30h36v34a18 18 0 0 1-36 0" fill="none" stroke="#0a1a0d" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="30" r="6" fill="#0a1a0d"/></svg>
+    <svg width="32" height="32" viewBox="0 0 112 112" aria-hidden="true"><rect width="112" height="112" rx="30" fill="#0B6B4F"/><path d="M38 30h36v34a18 18 0 0 1-36 0" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="30" r="6" fill="#F59E0B"/></svg>
     Jugaad Pay
   </div>
   <div id="status-pill" class="pill online" role="status">ONLINE — Synced</div>
 </header>
 <div class="card balance" id="balance-card">
   <span class="lbl">Wallet balance</span>
-  <div id="main-balance" class="amt">Rs. 5,000</div>
-  <div class="vault-line">Offline Vault: <strong id="vault-balance">Rs. 3,850</strong></div>
+  <div id="main-balance" class="amt">Rs. 0</div>
+  <div class="vault-line">Offline Vault: <strong id="vault-balance">Rs. 0</strong></div>
 </div>
 
 <!-- ===== SCREEN 0: Splash ===== -->
-<section class="screen" id="screen-splash">
-  <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Jugaad Pay logo"><rect width="112" height="112" rx="30" fill="#0a1a0d"/><path d="M38 30h36v34a18 18 0 0 1-36 0" fill="none" stroke="#c6f77f" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="30" r="6" fill="#c6f77f"/></svg>
+<div id="screen-splash">
+  <svg width="112" height="112" viewBox="0 0 112 112" role="img" aria-label="Jugaad Pay logo"><rect width="112" height="112" rx="30" fill="#fff"/><path d="M38 30h36v34a18 18 0 0 1-36 0" fill="none" stroke="#0B6B4F" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><circle cx="74" cy="30" r="6" fill="#F59E0B"/></svg>
   <h1>Jugaad Pay</h1>
   <p>Internet ho ya na ho,<br>payment chalti rahe</p>
-</section>
+</div>
 
 <!-- ===== SCREEN 1: Lock ===== -->
 <section class="screen hidden" id="screen-lock">
-  <h2>Enter PIN</h2>
+  <h2 id="pin-title">Enter PIN</h2>
   <div id="pin-dots" class="dots"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
   <p id="pin-error" class="error" role="alert"></p>
-  <div class="keypad">
+  <div class="keypad" id="pin-pad">
     <button class="pin-key" data-key="1">1</button><button class="pin-key" data-key="2">2</button><button class="pin-key" data-key="3">3</button>
     <button class="pin-key" data-key="4">4</button><button class="pin-key" data-key="5">5</button><button class="pin-key" data-key="6">6</button>
     <button class="pin-key" data-key="7">7</button><button class="pin-key" data-key="8">8</button><button class="pin-key" data-key="9">9</button>
-    <button id="btn-biometric" class="pin-key alt" aria-label="Use fingerprint"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M8 20c1-2 1-4 1-7a3 3 0 0 1 6 0c0 3 0 5 1 7M5 17c.5-1.5.7-3 .7-5a6.3 6.3 0 0 1 12.6 0"/></svg></button>
+    <button id="btn-biometric" class="key-alt" aria-label="Use fingerprint"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 11v4M8 20c1-2 1-4 1-7a3 3 0 0 1 6 0c0 3 0 5 1 7M5 17c.5-1.5.7-3 .7-5a6.3 6.3 0 0 1 12.6 0"/></svg></button>
     <button class="pin-key" data-key="0">0</button>
-    <button id="pin-back" class="pin-key alt" aria-label="Backspace">⌫</button>
+    <button id="pin-back" class="key-alt" aria-label="Backspace">⌫</button>
   </div>
 </section>
 
 <!-- ===== SCREEN 2: Home ===== -->
 <section class="screen hidden" id="screen-home">
   <div class="profile">
-    <div class="avatar" aria-hidden="true">AR</div>
-    <div><div class="lbl">Welcome back</div><strong id="profile-name">Ali Raza</strong><div class="lbl" id="profile-phone">0300 ••• 4567 · Verified</div></div>
+    <div class="avatar" aria-hidden="true">JP</div>
+    <div><div class="lbl">Wallet ID</div><strong id="profile-id">...</strong></div>
   </div>
   <div class="row2">
     <button id="btn-receive" class="btn primary big">Receive</button>
     <button id="btn-send" class="btn outline big">Send</button>
   </div>
   <div class="card sync">
-    <div><span class="lbl">Pending sync</span><div class="amt sm"><span id="pending-count">3</span> payments</div></div>
+    <div><span class="lbl">Pending sync</span><div class="amt sm"><span id="pending-count">0</span> payments</div></div>
     <button id="btn-sync" class="btn primary">Sync Now</button>
+  </div>
+  <p id="sync-msg" class="result"></p>
+  <div class="card">
+    <h3>Contacts</h3>
+    <button id="btn-my-card" class="btn outline">Show my card</button>
+    <div id="card-qr-box" class="qr"></div>
+    <pre id="card-raw"></pre>
+    <button id="btn-scan-contact" class="btn outline">Scan contact card</button>
+    <div id="card-scanner-box" class="cam"></div>
+    <details><summary>No camera? Paste card</summary>
+      <input id="paste-contact" placeholder="Paste contact card">
+      <button id="btn-paste-contact" class="btn outline">Add contact</button>
+    </details>
+    <p id="contact-result" class="result"></p>
   </div>
 </section>
 
@@ -70,11 +84,21 @@
   <input id="receive-amount" type="number" inputmode="numeric" placeholder="e.g. 450">
   <button id="btn-gen-qr" class="btn primary">Generate QR</button>
   <div id="qr-box" class="qr" aria-label="QR code area"></div>
+  <pre id="qr-raw"></pre>
+  <button id="btn-scan-proof" class="btn outline">Scan sender's payment QR</button>
+  <div id="receive-scanner-box" class="cam"></div>
+  <details><summary>No camera? Paste proof</summary>
+    <input id="paste-proof" placeholder="Paste proof text">
+    <button id="btn-paste-proof" class="btn outline">Submit proof</button>
+  </details>
+  <p id="sms-result" class="result"></p>
   <div class="card">
     <h3>Incoming SMS</h3>
     <textarea id="sms-input" rows="3" placeholder="Paste payment SMS here"></textarea>
     <button id="btn-parse-sms" class="btn outline">Verify SMS</button>
-    <p id="sms-result" class="result"></p>
+    <pre id="ack-box"></pre>
+    <input id="ack-number" type="tel" placeholder="Sender phone e.g. +92300...">
+    <button id="btn-send-ack" class="btn outline">Send ACK via SMS</button>
   </div>
 </section>
 
@@ -83,15 +107,19 @@
   <h2>Send payment</h2>
   <div id="scanner-box" class="scanner"><span>Point camera at merchant QR</span></div>
   <button id="btn-scan" class="btn primary">Scan QR</button>
-  <div id="tx-summary" class="card hidden">
-    <div class="lbl">Paying</div><strong id="tx-receiver">Chaudhry General Store</strong>
-    <div class="amt sm" id="tx-amount">Rs. 450</div>
-    <button id="btn-confirm" class="btn primary">Confirm &amp; Sign</button>
-  </div>
+  <details><summary>No camera? Paste request</summary>
+    <input id="paste-request" placeholder="Paste request text">
+    <button id="btn-paste-request" class="btn outline">Submit request</button>
+  </details>
+  <div id="tx-summary" class="card"></div>
+  <button id="btn-confirm" class="btn primary">Confirm &amp; Sign</button>
+  <div id="proof-qr-box" class="qr"></div>
+  <pre id="proof-raw"></pre>
   <div class="card">
     <h3>SMS Packet Inspector</h3>
-    <textarea id="sms-packet" class="mono" rows="3" readonly></textarea>
-    <div id="sms-bytes" class="bytes">0 / 160 bytes — 1 SMS frame</div>
+    <pre id="sms-packet" class="mono"></pre>
+    <div id="sms-bytes" class="bytes">No packet yet</div>
+    <input id="sms-number" type="tel" placeholder="Receiver phone e.g. +92300...">
     <div class="row2">
       <button id="btn-send-sms" class="btn primary">Send SMS</button>
       <button id="btn-copy-sms" class="btn outline">Copy</button>
@@ -102,43 +130,52 @@
 <!-- ===== SCREEN 5: Vault ===== -->
 <section class="screen hidden" id="screen-vault">
   <h2>Offline Vault</h2>
-  <div id="vault-pin" class="card">
-    <label for="vault-pin-input">Vault PIN</label>
-    <input id="vault-pin-input" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+  <div id="vault-lock-card" class="card">
+    <label for="vault-pin">Vault PIN</label>
+    <input id="vault-pin" type="password" inputmode="numeric" maxlength="4" placeholder="••••" autocomplete="off">
+    <button id="btn-vault-unlock" class="btn primary">Unlock Vault</button>
   </div>
+  <p id="vault-msg" class="result"></p>
   <div id="vault-content" class="hidden">
     <div class="card">
-      <span class="lbl">Vault balance</span><div class="amt sm" id="vault-balance-2">Rs. 3,850</div>
-      <div id="vault-limit-tx" class="lbl">Per-transaction limit: Rs. 1,000</div>
-      <div class="lbl">Daily limit used</div>
-      <div id="vault-limit-day" class="bar"><div class="fill" style="width:40%"></div></div>
+      <span class="lbl">Vault balance</span><div class="amt sm" id="vault-balance-2">Rs. 0</div>
+      <div id="vault-limit-tx" class="lbl"></div>
+      <div id="vault-limit-day" class="lbl"></div>
+      <div class="bar"><div id="vault-day-fill" class="fill" style="width:0"></div></div>
+      <input id="vault-amount" type="number" inputmode="numeric" placeholder="Amount to add">
     </div>
     <div class="row2">
       <button id="btn-vault-fund" class="btn primary">Add funds</button>
       <button id="btn-vault-pay" class="btn outline">Pay from Vault</button>
     </div>
+  </div>
+  <div class="card">
+    <h3>Emergency SOS</h3>
+    <input id="sos-name" placeholder="Contact name">
+    <input id="sos-phone" type="tel" placeholder="+92300...">
+    <button id="btn-sos-add" class="btn outline">Save contact</button>
+    <pre id="sos-list"></pre>
+    <input id="sos-amount" type="number" inputmode="numeric" placeholder="Amount needed">
+    <input id="sos-msg" maxlength="40" placeholder="Short message">
     <button id="btn-sos" class="btn danger">SOS: Request Emergency Help</button>
+    <pre id="sos-packet"></pre>
   </div>
 </section>
 
 <!-- ===== SCREEN 6: History ===== -->
 <section class="screen hidden" id="screen-history">
   <h2>History</h2>
-  <div id="tx-list">
-    <div class="tx-row"><div><strong>Chaudhry Store</strong><div class="lbl">Today, 2:10 PM</div></div><div class="r"><strong>- Rs. 450</strong><span class="badge orange">PENDING_SYNC</span></div></div>
-    <div class="tx-row"><div><strong>Bakery</strong><div class="lbl">Today, 11:30 AM</div></div><div class="r"><strong>- Rs. 120</strong><span class="badge yellow">OFFLINE_VERIFIED</span></div></div>
-    <div class="tx-row"><div><strong>Ali Khan</strong><div class="lbl">Yesterday</div></div><div class="r"><strong>+ Rs. 1,000</strong><span class="badge green">SYNCED</span></div></div>
-  </div>
+  <div id="tx-list"></div>
 </section>
 
 <!-- ===== 7: Receipt modal ===== -->
 <div id="modal-receipt" class="modal hidden" role="dialog" aria-modal="true">
   <div class="sheet">
-    <svg class="check" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#1b2a1f" stroke="#c6f77f" stroke-width="3"/><path d="M22 37l10 10 18-20" fill="none" stroke="#c6f77f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <div class="amt" id="rc-amount">Rs. 450</div>
-    <div id="rc-parties">You → Chaudhry General Store</div>
-    <div class="lbl">Tx ID: <span id="rc-txid">JP-0014</span></div>
-    <span id="rc-status" class="badge yellow">OFFLINE_VERIFIED</span>
+    <svg class="check" width="72" height="72" viewBox="0 0 72 72" aria-hidden="true"><circle cx="36" cy="36" r="33" fill="#DCFCE7" stroke="#0B6B4F" stroke-width="3"/><path d="M22 37l10 10 18-20" fill="none" stroke="#0B6B4F" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div class="amt" id="rc-amount"></div>
+    <div id="rc-parties"></div>
+    <div class="lbl">Tx ID: <span id="rc-txid"></span></div>
+    <span id="rc-status" class="badge yellow"></span>
     <button id="rc-close" class="btn primary">Close</button>
   </div>
 </div>
@@ -153,7 +190,9 @@
 
 </div>
 
-<!-- Order matters. Ahmed's logic files first, ui.js last. Missing files = harmless 404 -->
+<!-- Order matters: libraries, logic, then ui.js last -->
+<script src="lib/qrcode.min.js"></script>
+<script src="lib/html5-qrcode.min.js"></script>
 <script src="crypto.js"></script>
 <script src="sms.js"></script>
 <script src="vault.js"></script>
